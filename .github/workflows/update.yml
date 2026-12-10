@@ -37,8 +37,10 @@ jobs:
           fi
           gh release download "$tag" --repo "$SOURCE" --dir "$RUNNER_TEMP" \
             --pattern checksums.txt --pattern provenance.sigstore.json
+          release_commit=$(gh api "repos/$SOURCE/commits/$tag" --jq .sha)
           gh attestation verify "$RUNNER_TEMP/checksums.txt" --repo "$SOURCE" \
             --signer-workflow "$SOURCE/.github/workflows/release.yml" \
+            --source-ref refs/heads/main --source-digest "$release_commit" --signer-digest "$release_commit" \
             --bundle "$RUNNER_TEMP/provenance.sigstore.json"
           .github/scripts/write-formula.sh "${tag#v}" "$RUNNER_TEMP/checksums.txt" > Formula/seizurecheck.rb
           branch="update/seizurecheck-$tag-${GITHUB_SHA:0:12}"
