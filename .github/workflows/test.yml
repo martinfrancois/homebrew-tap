@@ -26,7 +26,10 @@ jobs:
         uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # main of 2026-11-27
 
       - name: Check the formula's style
-        run: brew style martinfrancois/tap
+        env:
+          # Check the tap's shell and workflow files once. Intel Macs build their lint tools from source.
+          STYLE_TARGET: ${{ matrix.runner == 'ubuntu-24.04' && 'martinfrancois/tap' || 'martinfrancois/tap/seizurecheck' }}
+        run: brew style "$STYLE_TARGET"
 
       - name: Audit the formula
         run: brew audit --strict --online martinfrancois/tap/seizurecheck
