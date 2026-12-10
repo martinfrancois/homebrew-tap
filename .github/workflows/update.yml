@@ -1,0 +1,106 @@
+name: Update the formula
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-the-formula
+
+jobs:
+  prepare:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      head: ${{ steps.update.outputs.head }}
+      branch: ${{ steps.update.outputs.branch }}
+      tag: ${{ steps.update.outputs.tag }}
+      run: ${{ steps.update.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Generate the formula and start its four platform checks
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: martinfrancois/seizurecheck
+        run: |
+          tag=$(gh release view --repo "$SOURCE" --json tagName --jq .tagName)
+          if grep -qF "/releases/download/$tag/" Formula/seizurecheck.rb; then
+            echo "The formula already installs $tag."
+            exit 0
+          fi
+          gh release download "$tag" --repo "$SOURCE" --dir "$RUNNER_TEMP" \
+            --pattern checksums.txt --pattern provenance.sigstore.json
+          gh attestation verify "$RUNNER_TEMP/checksums.txt" --repo "$SOURCE" \
+            --signer-workflow "$SOURCE/.github/workflows/release.yml" \
+            --bundle "$RUNNER_TEMP/provenance.sigstore.json"
+          .github/scripts/write-formula.sh "${tag#v}" "$RUNNER_TEMP/checksums.txt" > Formula/seizurecheck.rb
+          branch="update/seizurecheck-$tag-${GITHUB_SHA:0:12}"
+          git add Formula/seizurecheck.rb
+          git diff --cached --stat
+          test "$(git diff --cached --name-only)" = Formula/seizurecheck.rb
+          if git ls-remote --exit-code origin "refs/heads/$branch"; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            # Resume a previous attempt only if it pushed the tree just generated.
+            git diff --cached --exit-code FETCH_HEAD
+            head=$(git rev-parse FETCH_HEAD)
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "seizurecheck $tag"
+            git push origin "HEAD:refs/heads/$branch"
+            head=$(git rev-parse HEAD)
+          fi
+          # A dispatch runs on the candidate commit with the tap token. A pull_request
+          # event from that token would require a maintainer to approve its workflow.
+          run=$(gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/dispatches" \
+            -f ref="$branch" -F return_run_details=true --jq .workflow_run_id)
+          [[ "$run" =~ ^[0-9]+$ ]]
+          printf 'branch=%s\nhead=%s\ntag=%s\nrun=%s\n' "$branch" "$head" "$tag" "$run" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.run != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BASE: ${{ github.event.repository.default_branch }}
+      BRANCH: ${{ needs.prepare.outputs.branch }}
+      HEAD_SHA: ${{ needs.prepare.outputs.head }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      RUN: ${{ needs.prepare.outputs.run }}
+    steps:
+      - name: Wait for the formula checks
+        run: |
+          while :; do
+            result=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq '[.head_sha, .status, .conclusion] | @tsv')
+            read -r sha status conclusion <<< "$result"
+            test "$sha" = "$HEAD_SHA"
+            if [ "$status" = completed ]; then
+              test "$conclusion" = success
+              break
+            fi
+            sleep 30
+          done
+
+      - name: Merge the tested formula through a pull request
+        run: |
+          test "$(gh api "repos/$GH_REPO/commits/$BASE" --jq .sha)" = "$GITHUB_SHA"
+          pr=$(gh pr list --base "$BASE" --head "$BRANCH" --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            pr=$(gh pr create --base "$BASE" --head "$BRANCH" --title "seizurecheck $TAG" \
+              --body "Update the four archive URLs and verified checksums. [Platform checks](https://github.com/$GH_REPO/actions/runs/$RUN).")
+          fi
+          gh pr merge "$pr" --squash --match-head-commit "$HEAD_SHA"
