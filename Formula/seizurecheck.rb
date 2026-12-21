@@ -7,23 +7,23 @@ class Seizurecheck < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.3.0/seizurecheck-0.3.0-aarch64-apple-darwin.tar.gz"
-      sha256 "0fc1fa9c78290b350cd98f0f8ba0224eccf628240976f4f47557535eccb98b92"
+      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.4.0/seizurecheck-0.4.0-aarch64-apple-darwin.tar.gz"
+      sha256 "54efe20952d5bb3fbfeb3665c465a5af4cc3767e2c6662c40d93c290a9713abe"
     end
     on_intel do
-      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.3.0/seizurecheck-0.3.0-x86_64-apple-darwin.tar.gz"
-      sha256 "04687076f7914dc0d4a2a24e4dc8f7633d95b45f873fe53855a384add95ee043"
+      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.4.0/seizurecheck-0.4.0-x86_64-apple-darwin.tar.gz"
+      sha256 "e0c96c788fa7b09b57c0fcbb6bff6b27438720d4ea5181a76eb2cca75407f63c"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.3.0/seizurecheck-0.3.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "efc59f57f8bd7522ee0604e030af636dea541ea3805219d41c4be265e06437df"
+      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.4.0/seizurecheck-0.4.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "c6c5bd01990d334c2fc48df353302f527e2cc614e120b0a53eba3fab1be92a77"
     end
     on_intel do
-      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.3.0/seizurecheck-0.3.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "c951d5cc6bab729161476701a3867a62f4b60c0df227f8abb0f7640c9fad03a3"
+      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.4.0/seizurecheck-0.4.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "2768cf3d7b9c6706486fece3db629fc99d146bb98930cf4829ff0893109ed634"
     end
   end
 
