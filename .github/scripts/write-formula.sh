@@ -41,7 +41,7 @@ cat <<FORMULA
 class Seizurecheck < Formula
   desc "Find flashes in videos that can trigger seizures"
   homepage "https://github.com/martinfrancois/seizurecheck"
-  license all_of: ["Apache-2.0", "LGPL-2.1-or-later"]
+  license all_of: ["Apache-2.0", "BSD-3-Clause", "LGPL-2.1-or-later"]
 
   on_macos do
     on_arm do
