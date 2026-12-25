@@ -3,27 +3,27 @@
 class Seizurecheck < Formula
   desc "Find flashes in videos that can trigger seizures"
   homepage "https://github.com/martinfrancois/seizurecheck"
-  license all_of: ["Apache-2.0", "LGPL-2.1-or-later"]
+  license all_of: ["Apache-2.0", "BSD-3-Clause", "LGPL-2.1-or-later"]
 
   on_macos do
     on_arm do
-      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.4.0/seizurecheck-0.4.0-aarch64-apple-darwin.tar.gz"
-      sha256 "54efe20952d5bb3fbfeb3665c465a5af4cc3767e2c6662c40d93c290a9713abe"
+      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.6.0/seizurecheck-0.6.0-aarch64-apple-darwin.tar.gz"
+      sha256 "994ab5e46130737205ec10fb2e599d525ca19553811e44f5318fd55f6eb6dfc7"
     end
     on_intel do
-      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.4.0/seizurecheck-0.4.0-x86_64-apple-darwin.tar.gz"
-      sha256 "e0c96c788fa7b09b57c0fcbb6bff6b27438720d4ea5181a76eb2cca75407f63c"
+      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.6.0/seizurecheck-0.6.0-x86_64-apple-darwin.tar.gz"
+      sha256 "f4ab20b6a40e918abc3c7fb33f262a0cffed30e023a6ed9f023e5ae15e401d23"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.4.0/seizurecheck-0.4.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "c6c5bd01990d334c2fc48df353302f527e2cc614e120b0a53eba3fab1be92a77"
+      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.6.0/seizurecheck-0.6.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "b5092c903e694c8407ed0a5621a1edd65f3dc5b5ee110194ff78509baef81c87"
     end
     on_intel do
-      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.4.0/seizurecheck-0.4.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "2768cf3d7b9c6706486fece3db629fc99d146bb98930cf4829ff0893109ed634"
+      url "https://github.com/martinfrancois/seizurecheck/releases/download/v0.6.0/seizurecheck-0.6.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "9f3e37981cf6b02f22e1c62cbfe6e256fdc842b7e3116d135706a9613f91b1eb"
     end
   end
 
