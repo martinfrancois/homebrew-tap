@@ -8,6 +8,7 @@ permissions: {}
 
 jobs:
   test:
+    timeout-minutes: 20
     name: Test on ${{ matrix.runner }}
     strategy:
       fail-fast: false
